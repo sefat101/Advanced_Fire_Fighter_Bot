@@ -1,0 +1,28 @@
+name: tests
+
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  logic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Unit tests
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Isrc test/test_response.cpp src/flame_sense.cpp src/fire_response.cpp -o run_tests
+          ./run_tests
+      - name: Simulation
+        run: |
+          g++ -O2 -std=c++17 -Isim/mock -Isrc sim/world.cpp src/*.cpp -o sim/sim
+          python3 sim/run_sim.py --runs 200
+
+  uno:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install platformio
+      - name: Build for Arduino Uno
+        run: pio run -e uno -e bench
